@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
@@ -296,7 +296,7 @@ import {getDatabase,ref,get,set} from "https://www.gstatic.com/firebasejs/10.12.
 import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 const firebaseConfig={apiKey:"AIzaSyAYUq6BCa39HI8tWYLKiYNvlS6b2izHFF0",authDomain:"lightreport-30061.firebaseapp.com",databaseURL:"https://lightreport-30061-default-rtdb.firebaseio.com",projectId:"lightreport-30061",storageBucket:"lightreport-30061.firebasestorage.app",messagingSenderId:"959832453860",appId:"1:959832453860:web:95979455a6a14d3ec7b2f1"};
 const app=initializeApp(firebaseConfig),db=getDatabase(app),auth=getAuth(app),googleProvider=new GoogleAuthProvider();
-const ADMIN_EMAIL="choi.june.7@gmail.com";
+const ADMIN_UID="9ndjaukz5kWV6xZvWLZ3A4fl1562";
 let currentUser=null,currentNickname="",currentDate="",currentAdminTab="basic";
 let appConfig={items:{},groups:{},layout:{}};
 const now0=new Date();
@@ -304,10 +304,10 @@ const currentMonthKey=`${now0.getFullYear()}-${String(now0.getMonth()+1).padStar
 let selectedScoreMonths=new Set([currentMonthKey]);
 let currentMonthlyStats={};
 onAuthStateChanged(auth,user=>{currentUser=user||null;});
-window.googleAdminLogin=async()=>{try{const result=await signInWithPopup(auth,googleProvider),user=result.user;if(!user||user.email!==ADMIN_EMAIL){await signOut(auth);showToast("관리자 계정이 아닙니다.");return false;}currentUser=user;showToast("관리자 로그인 성공");return true;}catch(error){let m="Google 로그인 실패";switch(error.code){case"auth/popup-blocked":m="브라우저에서 팝업이 차단되었습니다.";break;case"auth/popup-closed-by-user":m="로그인 창이 닫혔습니다.";break;case"auth/unauthorized-domain":m="현재 웹사이트 도메인이 Firebase 승인 도메인에 등록되어 있지 않습니다.";break;case"auth/operation-not-allowed":m="Firebase Authentication에서 Google 로그인이 활성화되어 있지 않습니다.";break;case"auth/cancelled-popup-request":m="이미 다른 로그인 창이 열려 있습니다.";break;case"auth/network-request-failed":m="네트워크 오류가 발생했습니다.";break;default:m=`Google 로그인 실패: ${error.code||error.message}`;}showToast(m);return false;}};
+window.googleAdminLogin=async()=>{try{const result=await signInWithPopup(auth,googleProvider),user=result.user;if(!user||user.uid!==ADMIN_UID){await signOut(auth);showToast("관리자 계정이 아닙니다.");return false;}currentUser=user;showToast("관리자 로그인 성공");return true;}catch(error){let m="Google 로그인 실패";switch(error.code){case"auth/popup-blocked":m="브라우저에서 팝업이 차단되었습니다.";break;case"auth/popup-closed-by-user":m="로그인 창이 닫혔습니다.";break;case"auth/unauthorized-domain":m="현재 웹사이트 도메인이 Firebase 승인 도메인에 등록되어 있지 않습니다.";break;case"auth/operation-not-allowed":m="Firebase Authentication에서 Google 로그인이 활성화되어 있지 않습니다.";break;case"auth/cancelled-popup-request":m="이미 다른 로그인 창이 열려 있습니다.";break;case"auth/network-request-failed":m="네트워크 오류가 발생했습니다.";break;default:m=`Google 로그인 실패: ${error.code||error.message}`;}showToast(m);return false;}};
 window.googleLogin=window.googleAdminLogin;
 window.adminLogout=async()=>{try{await signOut(auth);currentUser=null;showToast("로그아웃되었습니다.");}catch(e){showToast("로그아웃 실패");}};
-function isAdminAuthenticated(){return !!(currentUser?.email&&currentUser.email.toLowerCase()===ADMIN_EMAIL.toLowerCase());}
+function isAdminAuthenticated(){return !!(currentUser?.uid&&currentUser.uid===ADMIN_UID);}
 async function requireAdminAuthentication(){if(isAdminAuthenticated())return true;if(currentUser){showToast("관리자 계정으로 로그인해주세요.");return false;}return (await window.googleAdminLogin())&&isAdminAuthenticated();}
 window.onload=async()=>{createDateOptions();try{await loadConfigFromFirebase();}catch(e){showToast(e.message);}};
 async function loadConfigFromFirebase(){const s=await get(ref(db,"config"));if(!s.exists())throw new Error("데이터가 없습니다.");const v=s.val();if(!v.items||!v.groups||!v.layout)throw new Error("config/items, groups, layout 데이터가 없습니다.");appConfig={items:v.items,groups:v.groups,layout:v.layout};}
